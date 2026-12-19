@@ -45,6 +45,10 @@ Bridge 在 Mac 選單列背景執行。你可以在彩排時把鏡位安排在�
 
 ### 預設設定
 
+**Cameras** — 設定攝影機的 IP、連接埠、傳輸方式、MIDI 頻道及機位範圍。
+
+![Cameras — 設定攝影機的 IP、連接埠、傳輸方式、MIDI 頻道及機位範圍](Assets/Screenshots/cameras.png)
+
 - MIDI 輸入：接收所有 MIDI 裝置；也可以在程式設定中指定裝置。
 - MIDI Channel 1 → CAM 1：`192.168.1.92:1259`
 - MIDI Channel 2 → CAM 2：`192.168.1.94:1259`
@@ -74,6 +78,10 @@ Bridge 在 Mac 選單列背景執行。你可以在彩排時把鏡位安排在�
 3. 打開「IAC Driver」，勾選「Device is online」。
 4. 新增一個連接埠，命名為 `PTZ Control`，然後套用設定。
 
+**General** — 建立連接埠後，按 Refresh MIDI devices 更新輸入清單。也可以在這裡開啟登入時自動啟動。
+
+![General — 建立連接埠後，按 Refresh MIDI devices 更新輸入清單](Assets/Screenshots/general.png)
+
 ### 設定 ProPresenter
 
 1. 在 ProPresenter 開啟「Settings → Devices」，新增 MIDI 裝置。
@@ -86,12 +94,20 @@ Bridge 在 Mac 選單列背景執行。你可以在彩排時把鏡位安排在�
 
 ### 預設對應與手動測試
 
+**MIDI Mapping** — 每一列將一組 Channel 和 Note 對應到指定攝影機的機位。
+
+![MIDI Mapping — 每一列將一組 Channel 和 Note 對應到指定攝影機的機位](Assets/Screenshots/midi-mapping.png)
+
 - CH 1 / Note 1 → CAM 1 / Preset 1
 - CH 2 / Note 3 → CAM 2 / Preset 3
 
 預設包含 Note／Preset 0–15，可在 Bridge「MIDI Mapping」設定中編輯或新增對應。選單列的手動測試預設為 Preset 1；攝影機設定頁也會以 Preset 1 作為建議測試值（若你更改了合法範圍，則使用該範圍內最接近 1 的值）。測試前請確認目前製作流程中切換到該鏡位是安全的。
 
 ### 自動追蹤（Tracking）
+
+**Tracking** — 每台攝影機有獨立的追蹤開關與 MIDI 設定。圖中的 MIDI 開關為預設關閉狀態。
+
+![Tracking — 每台攝影機有獨立的追蹤開關與 MIDI 設定](Assets/Screenshots/tracking.png)
 
 1. 在 Cameras 設定 IP 和 MIDI Channel。開啟 Tracking，確認 HTTP Port（預設 80，與機位控制的 1259 分開），按 Refresh 讀取狀態。Last read 顯示上次讀取時間，不會持續更新。
 2. 若攝影機要求 HTTP Basic 或 Digest 登入，在 Camera web login 輸入帳密後再按 Refresh。帳密只保留到退出程式。請在可信任的區域網路使用，HTTP 未加密。
@@ -105,6 +121,10 @@ Bridge 在 Mac 選單列背景執行。你可以在彩排時把鏡位安排在�
 在 ProPresenter 同一張投影片加入兩個 MIDI Note On 動作，例如 `CH 1 / Note 1` 與 `CH 2 / Note 1`，可分別呼叫兩台攝影機的 Preset 1。Bridge 會透過不同的攝影機佇列並行送出指令，讓兩台幾乎同時開始移動；實際起動時間仍可能因網路和攝影機反應有些微差異。
 
 ### 鏡頭沒有反應時
+
+**Event Log** — 下圖使用示例資料。最新紀錄在最上方，從下往上可看到 MIDI 輸入、送出指令、攝影機接收及執行完成的順序。
+
+![Event Log — 下圖使用示例資料](Assets/Screenshots/event-log.png)
 
 | 現象 | 先檢查 |
 |---|---|
@@ -163,6 +183,10 @@ Each row is a **Note On** action with **Intensity 127**. Enable MIDI for CAM 1 i
 
 ### Default settings
 
+**Cameras** — Set the IP address, port, transport, MIDI channel and preset range for each camera.
+
+![Cameras — Set the IP address, port, transport, MIDI channel and preset range for each camera.](Assets/Screenshots/cameras.png)
+
 - MIDI input: all MIDI inputs by default; a named input can also be selected in Settings.
 - MIDI Channel 1 → CAM 1: `192.168.1.92:1259`
 - MIDI Channel 2 → CAM 2: `192.168.1.94:1259`
@@ -192,6 +216,10 @@ This universal app supports both Apple Silicon and Intel Macs and requires macOS
 3. Open **IAC Driver** and check **Device is online**.
 4. Add a port named `PTZ Control` and apply the change.
 
+**General** — After creating the port, click Refresh MIDI devices to update the input list. You can also enable Launch at login here.
+
+![General — After creating the port, click Refresh MIDI devices to update the input list](Assets/Screenshots/general.png)
+
 ### Configure ProPresenter
 
 1. In ProPresenter, open **Settings → Devices** and add a MIDI device.
@@ -204,12 +232,20 @@ This universal app supports both Apple Silicon and Intel Macs and requires macOS
 
 ### Default mappings and manual testing
 
+**MIDI Mapping** — Each row maps a channel and note to a camera and preset.
+
+![MIDI Mapping — Each row maps a channel and note to a camera and preset.](Assets/Screenshots/midi-mapping.png)
+
 - CH 1 / Note 1 → CAM 1 / Preset 1
 - CH 2 / Note 3 → CAM 2 / Preset 3
 
 The default includes notes/presets 0–15. Edit or add mappings in **MIDI Mapping**. The menu bar manual test starts at Preset 1; the camera settings page also offers Preset 1 as its suggested test value (or the closest value within the camera's configured legal range). Confirm the camera movement is safe for the current production before testing.
 
 ### Auto tracking
+
+**Tracking** — Each camera has its own tracking controls and MIDI settings. Both MIDI switches are off by default.
+
+![Tracking — Each camera has its own tracking controls and MIDI settings](Assets/Screenshots/tracking.png)
 
 1. Set the IP and MIDI channel in Cameras. Open Tracking, check the HTTP port (default 80, separate from preset port 1259) and click Refresh. Last read shows a timestamped snapshot.
 2. For HTTP Basic or Digest authentication, enter the camera web login and refresh again. Credentials are cleared on quit. Use a trusted local network because HTTP is unencrypted.
@@ -223,6 +259,10 @@ Tracking uses the F51.V web interface. A user reported successful tracking tests
 Add two MIDI Note On actions to the same ProPresenter slide, for example `CH 1 / Note 1` and `CH 2 / Note 1`, to recall Preset 1 on both cameras. The Bridge sends commands through separate per-camera queues so both cameras start moving nearly together; small timing differences can still come from the network and camera response.
 
 ### Troubleshooting
+
+**Event Log** — Sample data, newest first. Read from bottom to top to follow the MIDI input, outgoing command, acknowledgement and completion.
+
+![Event Log — Sample data, newest first](Assets/Screenshots/event-log.png)
 
 | Symptom | What to check |
 |---|---|

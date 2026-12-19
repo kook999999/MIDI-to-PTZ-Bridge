@@ -2,16 +2,46 @@
 
 # MIDI to PTZ Bridge
 
-Control PTZ camera presets and auto tracking from ProPresenter using MIDI. A menu bar app for macOS 13+ on Apple Silicon and Intel.
+在 ProPresenter 切換投影片時，讓 PTZ 攝影機轉到指定鏡位，或開始跟隨講員。
+
+Recall a PTZ camera preset or start following a speaker when you advance a ProPresenter slide.
 
 **[下載安裝包 · Download for Mac](https://github.com/kook999999/MIDI-to-PTZ-Bridge/releases/latest)** · [繁體中文](#繁體中文) · [English](#english)
 
-透過 ProPresenter 的 MIDI 訊號呼叫攝影機預設機位與控制自動追蹤。安裝時請將範例 IP 改為自己的攝影機位址。
+**macOS 13+ · Apple Silicon / Intel**
 
+ProPresenter → MIDI Note On → IAC Driver (`PTZ Control`) → MIDI to PTZ Bridge → PTZ Camera
 
 ## 繁體中文
 
-MIDI to PTZ Bridge 是 macOS 選單列程式，會接收 ProPresenter 傳送的 MIDI Note On，並透過 Raw VISCA over UDP 或 TCP 呼叫 PTZ 攝影機的預設鏡位。每台攝影機可分別選擇傳輸方式與連接埠。
+### 用途與使用情境
+
+Bridge 在 Mac 選單列背景執行。你可以在彩排時把鏡位安排在投影片上，正式播放時，操作員切換投影片就能同時控制攝影機。
+
+- **教會禮拜**：敬拜時拍攝全景，講道時切到講台，講員走動時開啟追蹤。
+- **演講與教學**：在講者、白板和示範桌之間切換構圖。
+- **多機直播**：同一張投影片可讓兩台攝影機各自準備下一個鏡位。直播輸出仍由導播軟體或切換台選擇。
+
+### 第一次使用
+
+1. **準備鏡位**。讓 Mac 能透過網路連到攝影機。用攝影機網頁或遙控器把講台存為 Preset 1，再把全景存為 Preset 2。Bridge 會呼叫已儲存的鏡位。
+2. **先試第一台**。安裝後點選選單列的攝影機圖示，進入 **Settings… → Cameras**。將 CAM 1 的 IP 改為實際位址，依攝影機設定填入 Port 和 Transport。按 **Test Preset 1**，確認鏡頭轉到講台。
+3. **接上 ProPresenter**。依下方步驟建立 [IAC 虛擬連接埠](#建立-iac-虛擬-midi-連接埠)，並在 [ProPresenter](#設定-propresenter) 將 `PTZ Control` 選為輸出。若 Bridge 已開啟，按 **General → Refresh MIDI devices**。
+4. **讓投影片控制鏡頭**。使用預設對應，在講道投影片加入 MIDI Note On，設為 Channel `1`、Note `1`、Intensity `127`。播放投影片，確認 **Event Log** 出現 MIDI 和 TX 紀錄，並觀察構圖。
+
+### 禮拜流程範例
+
+以下每列是一個投影片動作，均使用 **Note On / Intensity 127**。請先在 **Tracking** 分頁 啟用 CAM 1 的 MIDI 開關，才能使用 Note 100 和 101。
+
+| 投影片 | Channel | Note | CAM 1 動作 |
+|---|---:|---:|---|
+| 敬拜開始 | 1 | 2 | 呼叫全景 Preset 2 |
+| 講道標題 | 1 | 1 | 呼叫講台 Preset 1 |
+| 講員開始走動 | 1 | 100 | 開啟自動追蹤 |
+| 講道結束 | 1 | 101 | 關閉追蹤 |
+| 祝禱 | 1 | 2 | 回到全景 Preset 2 |
+
+**自訂鏡位**。例如想用 Note 60 呼叫第一台的講台鏡位，在 **MIDI Mapping → Add Mapping** 新增 `CH 1 / Note 60 / CAM 1 / Preset 1`。若更改 Cameras 的 MIDI Channel，也要檢查既有的機位對應。**Preset Minimum / Maximum** 限制 Bridge 可呼叫的機位編號，例如設為 1 和 9 就只允許 1–9。
 
 ### 預設設定
 
@@ -74,6 +104,16 @@ MIDI to PTZ Bridge 是 macOS 選單列程式，會接收 ProPresenter 傳送的 
 
 在 ProPresenter 同一張投影片加入兩個 MIDI Note On 動作，例如 `CH 1 / Note 1` 與 `CH 2 / Note 1`，可分別呼叫兩台攝影機的 Preset 1。Bridge 會透過不同的攝影機佇列並行送出指令，讓兩台幾乎同時開始移動；實際起動時間仍可能因網路和攝影機反應有些微差異。
 
+### 鏡頭沒有反應時
+
+| 現象 | 先檢查 |
+|---|---|
+| 手動測試也沒反應 | 確認 IP、連接埠、UDP 或 TCP、Raw VISCA 支援及機位是否已儲存。 |
+| 手動正常，Event Log 沒有 MIDI | 確認 IAC 已上線、ProPresenter 已連線至 PTZ Control 輸出、Bridge 選到正確輸入，且 Intensity 大於 0。 |
+| 顯示 `No mapping` | 比對 Channel 和 Note。追蹤指令另需啟用 Tracking 分頁的 MIDI 開關。 |
+| 有 TX 但鏡頭沒動 | TX 表示程式已嘗試送出。查看 RX、Error 或逾時紀錄。ACK 表示攝影機已接收，Completion 表示執行完成。 |
+| 機位正常，追蹤沒反應 | 按 Tracking → Refresh，確認 HTTP Port、登入資料與機型相容性，並檢查 Note 是否衝突。 |
+
 ### 攝影機實機驗證狀態
 
 已在第一台攝影機確認 Raw VISCA UDP 電源查詢與 Home。TCP 與第二台攝影機的實機相容性仍待確認。
@@ -92,7 +132,34 @@ MIDI to PTZ Bridge 是 macOS 選單列程式，會接收 ProPresenter 傳送的 
 
 ## English
 
-MIDI to PTZ Bridge is a macOS menu bar app. It receives MIDI Note On messages from ProPresenter and sends Raw VISCA preset-recall commands over UDP or TCP. Each camera can use a different transport and port.
+### What you can do
+
+Bridge runs in the Mac menu bar. Assign camera actions to slides during rehearsal so the operator can cue the cameras by advancing the presentation.
+
+- **Worship services** — Start wide, move to the lectern for the sermon, then follow the speaker as they move.
+- **Lectures and demonstrations** — Recall separate shots of the presenter, whiteboard and demonstration table.
+- **Multicamera productions** — Cue two cameras from one slide. Your video switcher or streaming software still selects the live feed.
+
+### First run
+
+1. **Save two shots.** Make sure the Mac can reach the camera over the network. Use the camera's web controls or remote to save the lectern as Preset 1 and a wide shot as Preset 2. Bridge recalls positions stored on the camera.
+2. **Try the first camera.** After installation, click the menu bar camera icon and open **Settings… → Cameras**. Enter the actual CAM 1 IP, port and transport. Click **Test Preset 1** and check that the camera frames the lectern.
+3. **Connect ProPresenter.** [Create the IAC port](#create-the-iac-virtual-midi-port) and [select it as a destination](#configure-propresenter). If Bridge is already running, click **General → Refresh MIDI devices**.
+4. **Cue a shot.** With the default mappings, add a MIDI Note On action to the sermon slide with Channel `1`, Note `1` and Intensity `127`. Trigger the slide, look for MIDI and TX in **Event Log**, and check the shot.
+
+### Example service cues
+
+Each row is a **Note On** action with **Intensity 127**. Enable MIDI for CAM 1 in [Tracking](#auto-tracking) before using notes 100 and 101.
+
+| Slide | Channel | Note | CAM 1 action |
+|---|---:|---:|---|
+| Opening song | 1 | 2 | Wide shot, Preset 2 |
+| Sermon title | 1 | 1 | Lectern, Preset 1 |
+| Speaker moves | 1 | 100 | Start tracking |
+| End of sermon | 1 | 101 | Stop tracking |
+| Benediction | 1 | 2 | Return to the wide shot |
+
+**Customize a cue.** To recall the lectern with Note 60, use **MIDI Mapping → Add Mapping** and set `CH 1 / Note 60 / CAM 1 / Preset 1`. If you change the MIDI channel in Cameras, review existing mappings too. **Preset Minimum / Maximum** limit which presets Bridge can recall. For example, setting them to 1 and 9 allows only presets 1–9.
 
 ### Default settings
 
@@ -154,6 +221,16 @@ Tracking uses the F51.V web interface. A user reported successful tracking tests
 ### Trigger two cameras together
 
 Add two MIDI Note On actions to the same ProPresenter slide, for example `CH 1 / Note 1` and `CH 2 / Note 1`, to recall Preset 1 on both cameras. The Bridge sends commands through separate per-camera queues so both cameras start moving nearly together; small timing differences can still come from the network and camera response.
+
+### Troubleshooting
+
+| Symptom | What to check |
+|---|---|
+| Manual test fails | Check the IP, port, transport, raw VISCA support and saved preset. |
+| Manual test works but no MIDI appears | Check that IAC is online, ProPresenter is connected to the PTZ Control destination, Bridge listens to that input and Intensity is positive. |
+| `No mapping` | Match the channel and note. For tracking, enable MIDI in Tracking too. |
+| TX appears but the camera stays still | TX indicates a send attempt. Check RX, errors and timeouts. ACK means the camera accepted the command. Completion means it finished. |
+| Presets work but tracking fails | Click Tracking → Refresh. Check the HTTP port, login, camera compatibility and note conflicts. |
 
 ### Camera validation status
 
